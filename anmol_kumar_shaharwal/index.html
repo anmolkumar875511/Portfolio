@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anmol Kumar Shaharwal — Backend-leaning Full-Stack Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F2236;
+    --bg-soft:#15314B;
+    --bg-soft-2:#11283F;
+    --grid-line:rgba(237,232,220,0.05);
+    --grid-line-strong:rgba(237,232,220,0.09);
+    --ink:#EDE8DC;
+    --ink-dim:#9FB4C7;
+    --ink-faint:#5F7B92;
+    --accent:#FF6B3D;
+    --accent-soft:rgba(255,107,61,0.12);
+    --accent-2:#6FB7D6;
+    --line:rgba(237,232,220,0.16);
+    --line-soft:rgba(237,232,220,0.08);
+    --radius:2px;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --font-body:'Inter', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:
+      repeating-linear-gradient(0deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 32px),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  a{color:inherit; text-decoration:none;}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+
+  ::selection{background:var(--accent); color:var(--bg);}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  @media (max-width:640px){.wrap{padding:0 20px;}}
+
+  /* ---------- crop mark utility ---------- */
+  .crop{position:relative;}
+  .crop::before, .crop::after{
+    content:""; position:absolute; width:10px; height:10px; pointer-events:none;
+  }
+  .crop::before{top:-1px; left:-1px; border-top:1px solid var(--line); border-left:1px solid var(--line);}
+  .crop::after{bottom:-1px; right:-1px; border-bottom:1px solid var(--line); border-right:1px solid var(--line);}
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(15,34,54,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .logo{
+    font-family:var(--font-mono); font-size:14px; letter-spacing:0.04em;
+    display:flex; align-items:center; gap:8px; color:var(--ink);
+  }
+  .logo .dot{width:7px; height:7px; background:var(--accent); border-radius:50%; display:inline-block;}
+  .navlinks{display:flex; gap:36px; font-family:var(--font-mono); font-size:13px;}
+  .navlinks a{color:var(--ink-dim); position:relative; padding:4px 0; transition:color .2s ease;}
+  .navlinks a:hover{color:var(--ink);}
+  .navlinks a::before{content:attr(data-idx); color:var(--accent); margin-right:6px; font-size:11px;}
+  .nav-toggle{display:none; background:none; border:1px solid var(--line); color:var(--ink); font-family:var(--font-mono); font-size:12px; padding:6px 10px; border-radius:var(--radius);}
+  @media (max-width:760px){
+    .navlinks{position:fixed; top:64px; left:0; right:0; background:var(--bg-soft); flex-direction:column; gap:0; border-bottom:1px solid var(--line-soft); transform:translateY(-110%); transition:transform .25s ease; padding:8px 20px;}
+    .navlinks.open{transform:translateY(0);}
+    .navlinks a{padding:14px 0; border-bottom:1px solid var(--line-soft);}
+    .nav-toggle{display:block;}
+  }
+
+  /* ---------- section heading pattern ---------- */
+  .section-label{
+    font-family:var(--font-mono); font-size:12px; color:var(--accent-2);
+    letter-spacing:0.08em; text-transform:uppercase; margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after{content:""; flex:1; height:1px; background:var(--line-soft);}
+  section{padding:96px 0; position:relative;}
+  @media (max-width:640px){section{padding:64px 0;}}
+  .section-title{
+    font-family:var(--font-display); font-weight:600;
+    font-size:clamp(26px,3.6vw,38px); margin-bottom:8px; letter-spacing:-0.01em;
+  }
+  .section-sub{color:var(--ink-dim); font-size:15px; max-width:560px; margin-bottom:48px;}
+
+  /* ---------- hero ---------- */
+  .hero{padding:168px 0 110px; min-height:90vh; display:flex; align-items:center;}
+  .hero-grid{display:grid; grid-template-columns:1.15fr 0.85fr; gap:56px; align-items:center;}
+  @media (max-width:920px){.hero-grid{grid-template-columns:1fr; gap:48px;}}
+
+  .eyebrow{
+    font-family:var(--font-mono); font-size:13px; color:var(--accent);
+    display:flex; align-items:center; gap:8px; margin-bottom:22px;
+  }
+  .eyebrow .pulse{width:6px; height:6px; background:var(--accent); border-radius:50%; animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+  .hero h1{
+    font-family:var(--font-display); font-weight:700;
+    font-size:clamp(38px,5.6vw,64px); line-height:1.04; letter-spacing:-0.02em;
+    margin-bottom:22px;
+  }
+  .hero h1 .accent{color:var(--accent);}
+  .hero p.lede{font-size:17px; color:var(--ink-dim); max-width:480px; margin-bottom:34px;}
+
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--font-mono); font-size:13px; padding:13px 22px;
+    border-radius:var(--radius); display:inline-flex; align-items:center; gap:8px;
+    transition:transform .18s ease, background .18s ease, border-color .18s ease;
+  }
+  .btn-primary{background:var(--accent); color:var(--bg-soft-2); font-weight:600;}
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-ghost{border:1px solid var(--line); color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--accent-2); color:var(--accent-2); transform:translateY(-2px);}
+
+  /* ---------- schema card (signature element) ---------- */
+  .schema-card{
+    background:var(--bg-soft); border:1px solid var(--line);
+    border-radius:4px; overflow:hidden; box-shadow:0 30px 60px -20px rgba(0,0,0,0.5);
+  }
+  .schema-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:13px 18px; border-bottom:1px solid var(--line-soft);
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-dim);
+    background:var(--bg-soft-2);
+  }
+  .schema-head .tag{color:var(--accent-2);}
+  .schema-dots{display:flex; gap:6px;}
+  .schema-dots span{width:8px; height:8px; border-radius:50%; background:var(--line);}
+  .schema-body{padding:6px 0;}
+  .schema-row{
+    display:grid; grid-template-columns:96px 1fr; gap:14px;
+    padding:13px 18px; font-family:var(--font-mono); font-size:13px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .schema-row:last-child{border-bottom:none;}
+  .schema-row .key{color:var(--ink-faint);}
+  .schema-row .val{color:var(--ink);}
+  .schema-row .val .pk{color:var(--accent); font-size:10px; border:1px solid var(--accent); padding:1px 5px; border-radius:2px; margin-left:8px; vertical-align:middle;}
+  .schema-row .chips{display:flex; gap:6px; flex-wrap:wrap;}
+  @media (max-width:400px){
+    .schema-row{grid-template-columns:1fr; gap:4px;}
+    .schema-row .key{font-size:11px;}
+  }
+  .chip{
+    font-size:11px; padding:3px 8px; border:1px solid var(--line); border-radius:20px; color:var(--ink-dim);
+  }
+  .cursor{display:inline-block; width:7px; height:14px; background:var(--accent-2); margin-left:2px; animation:blink 1s step-end infinite; vertical-align:middle;}
+  @keyframes blink{0%,100%{opacity:1;} 50%{opacity:0;}}
+
+  /* ---------- about ---------- */
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px;}
+  @media (max-width:860px){.about-grid{grid-template-columns:1fr; gap:32px;}}
+  .about-text p{color:var(--ink-dim); font-size:15.5px; margin-bottom:18px; max-width:520px;}
+  .about-text strong{color:var(--ink); font-weight:600;}
+  .edu-list{display:flex; flex-direction:column; gap:0;}
+  .edu-item{padding:18px 0; border-top:1px solid var(--line-soft);}
+  .edu-item:last-child{border-bottom:1px solid var(--line-soft);}
+  .edu-top{display:flex; justify-content:space-between; gap:12px; font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); margin-bottom:6px;}
+  .edu-name{font-family:var(--font-display); font-weight:600; font-size:16px; margin-bottom:3px;}
+  .edu-meta{color:var(--ink-dim); font-size:13.5px;}
+
+  /* ---------- projects ---------- */
+  .endpoint{
+    border:1px solid var(--line); border-radius:4px; background:var(--bg-soft);
+    margin-bottom:18px; overflow:hidden;
+  }
+  .endpoint-head{
+    display:flex; align-items:center; gap:14px; padding:18px 22px;
+    cursor:pointer; flex-wrap:wrap; justify-content:space-between;
+    border-bottom:1px solid transparent;
+  }
+  .endpoint.open .endpoint-head{border-bottom-color:var(--line-soft);}
+  .endpoint-left{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .method{
+    font-family:var(--font-mono); font-size:11px; font-weight:600; padding:4px 9px;
+    border-radius:3px; letter-spacing:0.03em;
+  }
+  .method.live{background:rgba(111,183,214,0.14); color:var(--accent-2); border:1px solid rgba(111,183,214,0.35);}
+  .method.build{background:rgba(255,107,61,0.12); color:var(--accent); border:1px solid rgba(255,107,61,0.35);}
+  .endpoint-path{font-family:var(--font-mono); font-size:14px; color:var(--ink);}
+  .endpoint-title{font-family:var(--font-display); font-weight:600; font-size:16px; color:var(--ink-dim);}
+  .status-pill{
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); display:flex; align-items:center; gap:6px;
+  }
+  .status-pill .sdot{width:6px; height:6px; border-radius:50%;}
+  .status-pill.s-live .sdot{background:#6FD68B;}
+  .status-pill.s-build .sdot{background:var(--accent); animation:pulse 1.8s ease-in-out infinite;}
+  .chevron{font-family:var(--font-mono); color:var(--ink-faint); transition:transform .2s ease; font-size:13px;}
+  .endpoint.open .chevron{transform:rotate(180deg);}
+
+  .endpoint-body{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+  .endpoint.open .endpoint-body{max-height:1400px;}
+  .endpoint-inner{padding:4px 22px 24px;}
+  .endpoint-desc{color:var(--ink-dim); font-size:14.5px; margin-bottom:16px; max-width:640px;}
+  .endpoint-feats{list-style:none; margin-bottom:16px; display:flex; flex-direction:column; gap:8px;}
+  .endpoint-feats li{font-size:14px; color:var(--ink-dim); display:flex; gap:10px;}
+  .endpoint-feats li::before{content:"→"; color:var(--accent-2); flex-shrink:0;}
+  .endpoint-stack{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:18px;}
+  .stack-tag{font-family:var(--font-mono); font-size:11px; color:var(--ink-dim); border:1px solid var(--line); padding:4px 9px; border-radius:3px;}
+  .endpoint-links{display:flex; gap:18px; font-family:var(--font-mono); font-size:12px;}
+  .endpoint-links a{color:var(--accent-2); border-bottom:1px solid transparent;}
+  .endpoint-links a:hover{border-bottom-color:var(--accent-2);}
+
+  /* signature feature badges for Veyu */
+  .feature-badges{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .fb{font-family:var(--font-mono); font-size:11px; padding:5px 10px; border-radius:3px; border:1px dashed var(--line); color:var(--accent-2);}
+
+  /* ---------- blog ---------- */
+  .blog-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:18px;}
+  @media (max-width:920px){.blog-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:620px){.blog-grid{grid-template-columns:1fr;}}
+  .blog-card{
+    border:1px solid var(--line); border-radius:4px; background:var(--bg-soft);
+    padding:22px; display:flex; flex-direction:column; gap:14px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .blog-card:hover{border-color:var(--accent-2); transform:translateY(-3px);}
+  .blog-meta-row{display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--ink-faint);}
+  .blog-tag{color:var(--accent-2); border:1px solid rgba(111,183,214,0.35); background:rgba(111,183,214,0.1); padding:3px 8px; border-radius:3px;}
+  .blog-card h3{font-family:var(--font-display); font-weight:600; font-size:17px; line-height:1.3;}
+  .blog-card p{color:var(--ink-dim); font-size:13.5px; flex:1;}
+  .blog-readmore{font-family:var(--font-mono); font-size:12px; color:var(--accent); display:inline-flex; align-items:center; gap:6px;}
+  .blog-card:hover .blog-readmore{gap:10px;}
+
+  /* ---------- stack / architecture diagram ---------- */
+  .stack-layers{display:flex; flex-direction:column; gap:0; border:1px solid var(--line); border-radius:4px; overflow:hidden;}
+  .layer{
+    display:grid; grid-template-columns:160px 1fr; border-top:1px solid var(--line-soft);
+  }
+  .layer:first-child{border-top:none;}
+  .layer-label{
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); padding:18px 20px;
+    background:var(--bg-soft-2); display:flex; align-items:center; border-right:1px solid var(--line-soft);
+  }
+  .layer-items{display:flex; flex-wrap:wrap; gap:8px; padding:16px 20px; align-items:center; background:var(--bg-soft);}
+  .layer-item{
+    font-family:var(--font-mono); font-size:12.5px; color:var(--ink); padding:6px 11px;
+    border:1px solid var(--line); border-radius:3px; transition:border-color .2s ease, color .2s ease;
+  }
+  .layer-item:hover{border-color:var(--accent-2); color:var(--accent-2);}
+  @media (max-width:640px){
+    .layer{grid-template-columns:1fr;}
+    .layer-label{border-right:none; border-bottom:1px solid var(--line-soft);}
+  }
+
+  /* ---------- log / achievements timeline ---------- */
+  .log{display:flex; flex-direction:column;}
+  .log-item{
+    display:grid; grid-template-columns:120px 24px 1fr; gap:0; position:relative;
+  }
+  .log-date{font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); padding:20px 0; white-space:nowrap;}
+  .log-rail{display:flex; flex-direction:column; align-items:center;}
+  .log-rail .node{width:9px; height:9px; border-radius:50%; background:var(--accent); margin-top:23px; flex-shrink:0; box-shadow:0 0 0 4px var(--accent-soft);}
+  .log-rail .line{flex:1; width:1px; background:var(--line-soft);}
+  .log-content{padding:18px 0 18px 18px;}
+  .log-title{font-family:var(--font-display); font-weight:600; font-size:15.5px; margin-bottom:4px;}
+  .log-meta{color:var(--ink-dim); font-size:13.5px;}
+  @media (max-width:560px){
+    .log-item{grid-template-columns:24px 1fr;}
+    .log-date{display:none;}
+  }
+
+  .por-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:40px;}
+  @media (max-width:640px){.por-grid{grid-template-columns:1fr;}}
+  .por-card{border:1px solid var(--line); border-radius:4px; padding:18px 20px; background:var(--bg-soft);}
+  .por-role{font-family:var(--font-display); font-weight:600; font-size:14.5px; margin-bottom:4px;}
+  .por-meta{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint);}
+
+  /* ---------- contact / footer ---------- */
+  footer{
+    border-top:1px solid var(--line-soft); padding:90px 0 50px;
+  }
+  .terminal{
+    font-family:var(--font-mono); font-size:14px; background:var(--bg-soft);
+    border:1px solid var(--line); border-radius:4px; padding:26px 28px; max-width:640px;
+  }
+  .terminal .l1{color:var(--ink-faint); margin-bottom:14px;}
+  .terminal .prompt{color:var(--accent-2);}
+  .terminal .cmd{color:var(--ink);}
+  .terminal .out{color:var(--ink-dim); margin:4px 0 4px 16px;}
+  .terminal .out a{color:var(--accent); border-bottom:1px solid transparent;}
+  .terminal .out a:hover{border-bottom-color:var(--accent);}
+
+  .footer-bottom{
+    display:flex; justify-content:space-between; align-items:center; margin-top:56px;
+    font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); flex-wrap:wrap; gap:10px;
+  }
+  .footer-bottom .socials{display:flex; gap:20px;}
+  .footer-bottom a:hover{color:var(--accent-2);}
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- small-phone tightening ---------- */
+  @media (max-width:480px){
+    .wrap{padding:0 16px;}
+    .hero{padding:128px 0 64px; min-height:auto;}
+    .hero-cta{flex-direction:column; align-items:stretch;}
+    .btn{justify-content:center;}
+    .terminal{padding:18px 16px;}
+    .edu-top{flex-direction:column; gap:2px;}
+    .por-grid{gap:12px;}
+    .endpoint-left{gap:10px;}
+    .layer-label{padding:14px 16px;}
+    .layer-items{padding:12px 16px;}
+  }
+  @media (max-width:340px){
+    .hero h1{font-size:30px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo"><span class="dot"></span>AKS<span style="color:var(--ink-faint)">/portfolio</span></div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">menu</button>
+    <div class="navlinks" id="navLinks">
+      <a href="#work" data-idx="01">work</a>
+      <a href="#blog" data-idx="02">blog</a>
+      <a href="#stack" data-idx="03">stack</a>
+      <a href="#log" data-idx="04">log</a>
+      <a href="#contact" data-idx="05">contact</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span>CURRENTLY BUILDING — VEYU</div>
+        <h1>Anmol Kumar Shaharwal.<br>I design the parts<br>users never <span class="accent">see.</span></h1>
+        <p class="lede">Backend-leaning full-stack engineer studying Biotechnology at MNNIT Allahabad and Data Science at IIT Madras, in parallel. I spend most of my time on APIs, schemas, and the AI layer underneath them.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#work">View work →</a>
+          <a class="btn btn-ghost" href="mailto:anmolkumar875511@gmail.com">Say hello</a>
+        </div>
+      </div>
+
+      <div class="schema-card crop">
+        <div class="schema-head">
+          <span><span class="tag">TABLE</span> engineer</span>
+          <div class="schema-dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="schema-body">
+          <div class="schema-row"><span class="key">id</span><span class="val">0007<span class="pk">PK</span></span></div>
+          <div class="schema-row"><span class="key">name</span><span class="val">"Anmol Kumar Shaharwal"</span></div>
+          <div class="schema-row"><span class="key">role</span><span class="val">"Backend / Full-Stack"</span></div>
+          <div class="schema-row"><span class="key">focus</span>
+            <span class="val chips">
+              <span class="chip">api design</span>
+              <span class="chip">schema</span>
+              <span class="chip">LLM integration</span>
+            </span>
+          </div>
+          <div class="schema-row"><span class="key">based_in</span><span class="val">"Prayagraj, IN"</span></div>
+          <div class="schema-row"><span class="key">status</span><span class="val">building<span class="cursor"></span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap reveal">
+      <div class="section-label">00 — about</div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>I came into engineering through biology — I'm reading for a <strong>B.Tech in Biotechnology</strong> while simultaneously completing a <strong>B.S. in Data Science and Applications from IIT Madras</strong>. Two systems-thinking disciplines running in parallel, which is probably why I gravitate toward the backend: the part of a product that has to stay correct even when nobody's watching.</p>
+          <p>Most of my recent work sits at the intersection of <strong>API architecture, database design, and applied AI</strong> — wiring LLMs like Gemini and Claude into real products rather than demos, with auth, schemas, and edge cases handled properly. I've shipped this across civic-tech, agri-tech, and ed-tech projects, usually under hackathon deadlines and zero budget.</p>
+        </div>
+        <div class="edu-list">
+          <div class="edu-item">
+            <div class="edu-top"><span>AUG 2024 — PRESENT</span><span>CGPA 9.09</span></div>
+            <div class="edu-name">Motilal Nehru National Institute of Technology, Allahabad</div>
+            <div class="edu-meta">B.Tech, Biotechnology</div>
+          </div>
+          <div class="edu-item">
+            <div class="edu-top"><span>MAY 2024 — PRESENT</span><span>CGPA 8.99</span></div>
+            <div class="edu-name">Indian Institute of Technology, Madras</div>
+            <div class="edu-meta">B.S., Data Science &amp; Applications</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="work">
+    <div class="wrap reveal">
+      <div class="section-label">01 — work</div>
+      <h2 class="section-title">Things I've shipped</h2>
+      <p class="section-sub">Four projects, four very different problem domains — civic infrastructure, agriculture, employability, and travel. The backend underneath is the common thread.</p>
+
+      <!-- VEYU -->
+      <div class="endpoint open" data-endpoint>
+        <div class="endpoint-head" data-toggle>
+          <div class="endpoint-left">
+            <span class="method build">IN PROGRESS</span>
+            <span class="endpoint-path">/projects/veyu</span>
+            <span class="endpoint-title">Veyu — civic issue reporting platform</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="status-pill s-build"><span class="sdot"></span>building</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-inner">
+            <p class="endpoint-desc">A full-stack MERN platform for reporting and tracking civic issues, formerly named Nagarik. Built solo, targeting a one-month build cycle at zero infrastructure cost — role-based access for citizens and officials, geospatial complaint mapping, and Gemini Flash wired in for triage.</p>
+            <div class="feature-badges">
+              <span class="fb">PulseGrid</span>
+              <span class="fb">SilentSignal</span>
+              <span class="fb">FieldMesh</span>
+            </div>
+            <ul class="endpoint-feats">
+              <li>Geospatial complaint handling so issues are routed by location, not just category</li>
+              <li>Role-based access control separating citizen, field, and admin permissions</li>
+              <li>Google Gemini Flash integrated for automated issue classification</li>
+            </ul>
+            <div class="endpoint-stack">
+              <span class="stack-tag">MongoDB</span><span class="stack-tag">Express.js</span><span class="stack-tag">React.js</span><span class="stack-tag">Node.js</span><span class="stack-tag">Gemini Flash</span><span class="stack-tag">Geospatial Queries</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGROAI -->
+      <div class="endpoint" data-endpoint>
+        <div class="endpoint-head" data-toggle>
+          <div class="endpoint-left">
+            <span class="method live">FINALIST</span>
+            <span class="endpoint-path">/projects/agroai</span>
+            <span class="endpoint-title">AgroAI — field force intelligence</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="status-pill s-live"><span class="sdot"></span>jun 2026</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-inner">
+            <p class="endpoint-desc">Built with team InfernoX for the Syngenta Hackathon at IIT Madras' Paradox fest — an AI-guided platform that helps agricultural field representatives decide who to visit and why. Named a Finalist (Remarkable Accomplishment). I owned the backend: APIs, database architecture, and AI integration.</p>
+            <ul class="endpoint-feats">
+              <li>RandomForest model ranking field visits by priority, trained on real operational data</li>
+              <li>Retailer and grower analytics drawn from ~4K retailers and ~235K POS transactions</li>
+              <li>Crop risk assessment plus a Claude-powered chat endpoint for field reps</li>
+              <li>Shipped as parallel FastAPI/MongoDB and Node/Express/MongoDB backends, both with JWT auth</li>
+            </ul>
+            <div class="endpoint-stack">
+              <span class="stack-tag">FastAPI</span><span class="stack-tag">Node.js</span><span class="stack-tag">MongoDB</span><span class="stack-tag">RandomForest</span><span class="stack-tag">Claude API</span><span class="stack-tag">JWT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KAUSHALSETU -->
+      <div class="endpoint" data-endpoint>
+        <div class="endpoint-head" data-toggle>
+          <div class="endpoint-left">
+            <span class="method live">LIVE</span>
+            <span class="endpoint-path">/projects/kaushalsetu-ai</span>
+            <span class="endpoint-title">KaushalSetu AI — employability platform</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="status-pill s-live"><span class="sdot"></span>jan–mar 2026</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-inner">
+            <p class="endpoint-desc">An AI-powered full-stack career upskilling platform spanning 8 domains — resume parsing, skill-gap analysis, learning roadmaps, and a scored mock interview simulator.</p>
+            <ul class="endpoint-feats">
+              <li>Engineered a 10+ module production REST API covering resume parsing, skill-gap analysis, AI roadmaps, and a mock interview simulator with 0–10 automated scoring</li>
+              <li>Integrated Google Gemini for prompt-engineered workflows: resume parsing, per-answer evaluation with strengths and improvements, and holistic career feedback</li>
+              <li>Implemented JWT + Passport.js (OAuth 2.0) auth with role-based authorization, Cloudinary media storage, and Nodemailer OTP workflows</li>
+              <li>Deployed on Vercel with optimized build pipelines for high availability</li>
+            </ul>
+            <div class="endpoint-stack">
+              <span class="stack-tag">React.js v19</span><span class="stack-tag">Node.js</span><span class="stack-tag">Express.js</span><span class="stack-tag">MongoDB</span><span class="stack-tag">Gemini API</span><span class="stack-tag">JWT</span><span class="stack-tag">Passport.js</span><span class="stack-tag">Cloudinary</span><span class="stack-tag">Tailwind CSS</span><span class="stack-tag">Recharts</span><span class="stack-tag">Vercel</span>
+            </div>
+            <div class="endpoint-links">
+              <a href="https://kaushal-setu-ai.vercel.app" target="_blank" rel="noopener">Live ↗</a>
+              <a href="https://github.com/anmolkumar875511/KaushalSetuAI" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILLBRIDGE -->
+      <div class="endpoint" data-endpoint>
+        <div class="endpoint-head" data-toggle>
+          <div class="endpoint-left">
+            <span class="method live">LIVE</span>
+            <span class="endpoint-path">/projects/skillbridge</span>
+            <span class="endpoint-title">SkillBridge — AI career intelligence platform</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="status-pill s-live"><span class="sdot"></span>live</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-inner">
+            <p class="endpoint-desc">A career intelligence platform built around hybrid resume parsing — combining rule-based and LLM semantic parsing — and real job matching.</p>
+            <ul class="endpoint-feats">
+              <li>Built a 5-stage resume pipeline: PDF upload → rule-based parse → LLM semantic parse → merge engine → skill normalization</li>
+              <li>Engineered a complete auth system: access + refresh token rotation, HTTP-only secure cookies, Google OAuth, and email OTP</li>
+              <li>Implemented RBAC middleware to separate user, employer, and admin permissions</li>
+              <li>Designed an admin panel with role-protected analytics endpoints, user management, blacklisting, and cron-based background automation</li>
+            </ul>
+            <div class="endpoint-stack">
+              <span class="stack-tag">Node.js</span><span class="stack-tag">Express 5</span><span class="stack-tag">MongoDB</span><span class="stack-tag">React.js</span><span class="stack-tag">JWT</span><span class="stack-tag">OAuth 2.0</span><span class="stack-tag">Multer</span><span class="stack-tag">LLM APIs</span><span class="stack-tag">Vercel</span>
+            </div>
+            <div class="endpoint-links">
+              <a href="https://skillbridge-chi.vercel.app" target="_blank" rel="noopener">Live ↗</a>
+              <a href="https://github.com/anmolkumar875511/SkillBridge" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARAVAN CHRONICLE -->
+      <div class="endpoint" data-endpoint>
+        <div class="endpoint-head" data-toggle>
+          <div class="endpoint-left">
+            <span class="method live">LIVE</span>
+            <span class="endpoint-path">/projects/the-caravan-chronicle</span>
+            <span class="endpoint-title">The Caravan Chronicle — travel grievance platform</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="status-pill s-live"><span class="sdot"></span>aug–sep 2025</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-inner">
+            <p class="endpoint-desc">A community-driven platform where travelers report and discuss travel-related issues. Built around secure RESTful services with reliable file handling and cloud-native storage.</p>
+            <ul class="endpoint-feats">
+              <li>Developed secure RESTful endpoints with modular Express.js routing</li>
+              <li>Integrated Multer for efficient multipart file uploads and optimized request handling</li>
+              <li>Implemented persistent cloud storage via MongoDB Atlas for community threads and grievance tracking</li>
+              <li>Built responsive UI components for a consistent cross-device experience</li>
+            </ul>
+            <div class="endpoint-stack">
+              <span class="stack-tag">HTML5</span><span class="stack-tag">CSS3</span><span class="stack-tag">JavaScript ES6+</span><span class="stack-tag">Node.js</span><span class="stack-tag">Express.js</span><span class="stack-tag">MongoDB Atlas</span><span class="stack-tag">Multer</span>
+            </div>
+            <div class="endpoint-links">
+              <a href="https://cranaval-chronicle.vercel.app" target="_blank" rel="noopener">Live ↗</a>
+              <a href="https://github.com/anmol20240007-collab/Cranaval_Chronicle" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLACEMENTPORTAL -->
+      <div class="endpoint" data-endpoint>
+        <div class="endpoint-head" data-toggle>
+          <div class="endpoint-left">
+            <span class="method live">GITHUB</span>
+            <span class="endpoint-path">/projects/placement-portal</span>
+            <span class="endpoint-title">PlacementPortal — campus placement management</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="status-pill s-live"><span class="sdot"></span>open source</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-inner">
+            <p class="endpoint-desc">A full-stack system connecting students, companies, and the placement cell, with three distinct role-based experiences.</p>
+            <ul class="endpoint-feats">
+              <li>Architected a tri-role backend (Student / Company / Admin) with Flask-Security-Too token auth and RBAC middleware across 8 RESTful modules</li>
+              <li>Engineered a Celery + Redis async job pipeline for daily drive reminders, monthly admin reports, and on-demand CSV exports delivered via email</li>
+              <li>Implemented Redis caching on high-traffic endpoints (drives, departments, dashboard) with targeted cache invalidation on writes</li>
+              <li>Built role-scoped resource classes so each user type only sees what it's permitted to act on</li>
+            </ul>
+            <div class="endpoint-stack">
+              <span class="stack-tag">Flask</span><span class="stack-tag">Flask-RESTful</span><span class="stack-tag">SQLAlchemy</span><span class="stack-tag">SQLite</span><span class="stack-tag">Vue.js 3</span><span class="stack-tag">Pinia</span><span class="stack-tag">Celery</span><span class="stack-tag">Redis</span><span class="stack-tag">Bootstrap 5</span>
+            </div>
+            <div class="endpoint-links">
+              <a href="https://github.com/anmolkumar875511/PlacementPortal" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOSPITAL MANAGEMENT -->
+      <div class="endpoint" data-endpoint>
+        <div class="endpoint-head" data-toggle>
+          <div class="endpoint-left">
+            <span class="method live">GITHUB</span>
+            <span class="endpoint-path">/projects/hospital-management</span>
+            <span class="endpoint-title">Hospital Management System</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="status-pill s-live"><span class="sdot"></span>open source</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-inner">
+            <p class="endpoint-desc">An RBAC-based system coordinating admins, doctors, and patients around appointments and records.</p>
+            <ul class="endpoint-feats">
+              <li>Designed a relational schema covering patients, doctors, and appointments</li>
+              <li>Built appointment conflict prevention logic to stop double-bookings</li>
+              <li>Implemented analytics dashboard endpoints for admin oversight</li>
+              <li>Automated DB initialization with role-scoped access across three user tiers</li>
+            </ul>
+            <div class="endpoint-stack">
+              <span class="stack-tag">Flask</span><span class="stack-tag">SQLite</span><span class="stack-tag">Jinja2</span><span class="stack-tag">Flask-RESTful</span><span class="stack-tag">RBAC</span>
+            </div>
+            <div class="endpoint-links">
+              <a href="https://github.com/anmolkumar875511/HospitalManagement" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CODING PROFILES -->
+  <section id="profiles">
+    <div class="wrap reveal">
+      <div class="section-label">01.1 — coding profiles</div>
+      <div class="por-grid" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));">
+        <a class="por-card" href="https://leetcode.com/u/anmol_1186/" target="_blank" rel="noopener" style="display:block;">
+          <div class="por-role">LeetCode</div>
+          <div class="por-meta">anmol_1186</div>
+        </a>
+        <a class="por-card" href="https://codeforces.com/profile/anmolkumar875511" target="_blank" rel="noopener" style="display:block;">
+          <div class="por-role">Codeforces</div>
+          <div class="por-meta">anmolkumar875511</div>
+        </a>
+        <a class="por-card" href="https://www.codechef.com/users/anmolkumar87" target="_blank" rel="noopener" style="display:block;">
+          <div class="por-role">CodeChef</div>
+          <div class="por-meta">anmolkumar87</div>
+        </a>
+        <a class="por-card" href="https://www.geeksforgeeks.org/user/anmolkumatmmu/" target="_blank" rel="noopener" style="display:block;">
+          <div class="por-role">GeeksforGeeks</div>
+          <div class="por-meta">anmolkumatmmu</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section id="blog">
+    <div class="wrap reveal">
+      <div class="section-label">02 — blog</div>
+      <h2 class="section-title">Notes from building &amp; learning</h2>
+      <p class="section-sub">Write-ups on the systems and algorithms I keep coming back to — part documentation, part teaching myself by explaining it.</p>
+
+      <div class="blog-grid">
+        <a class="blog-card" href="blog/mern-authentication.html">
+          <div class="blog-meta-row"><span class="blog-tag">backend</span><span>9 min read</span></div>
+          <h3>Building a MERN Authentication System That Doesn't Fall Apart</h3>
+          <p>JWT access + refresh tokens, HTTP-only cookies, and the mistakes that quietly break auth in production.</p>
+          <span class="blog-readmore">Read post →</span>
+        </a>
+
+        <a class="blog-card" href="blog/dijkstras-algorithm.html">
+          <div class="blog-meta-row"><span class="blog-tag">dsa</span><span>8 min read</span></div>
+          <h3>Understanding Dijkstra's Algorithm, Properly</h3>
+          <p>Why greedy + a priority queue finds shortest paths, walked through with a graph diagram and a clean C++ implementation.</p>
+          <span class="blog-readmore">Read post →</span>
+        </a>
+
+        <a class="blog-card" href="blog/react-context-api.html">
+          <div class="blog-meta-row"><span class="blog-tag">frontend</span><span>7 min read</span></div>
+          <h3>How React's Context API Actually Works</h3>
+          <p>What "prop drilling" really costs you, how Context solves it, and where it quietly stops scaling.</p>
+          <span class="blog-readmore">Read post →</span>
+        </a>
+
+        <a class="blog-card" href="blog/dsa-mistakes.html">
+          <div class="blog-meta-row"><span class="blog-tag">dsa</span><span>8 min read</span></div>
+          <h3>Top Mistakes I Made While Learning DSA</h3>
+          <p>Recursion without a base case, brute-forcing before thinking about complexity, and other lessons paid for in TLEs.</p>
+          <span class="blog-readmore">Read post →</span>
+        </a>
+
+        <a class="blog-card" href="blog/binary-search.html">
+          <div class="blog-meta-row"><span class="blog-tag">dsa</span><span>9 min read</span></div>
+          <h3>Binary Search: Beyond the Basics</h3>
+          <p>The pattern behind "search on the answer," with side-by-side C++ and Java implementations and the bugs that hide in the midpoint.</p>
+          <span class="blog-readmore">Read post →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="stack">
+    <div class="wrap reveal">
+      <div class="section-label">03 — stack</div>
+      <h2 class="section-title">How it's all wired together</h2>
+      <p class="section-sub">Read top to bottom like a request would flow through one of my apps — interface down to storage, with AI threaded in wherever it earns its place.</p>
+
+      <div class="stack-layers">
+        <div class="layer">
+          <div class="layer-label">frontend</div>
+          <div class="layer-items">
+            <span class="layer-item">React.js</span><span class="layer-item">HTML5</span><span class="layer-item">CSS3</span><span class="layer-item">Tailwind CSS</span><span class="layer-item">Bootstrap</span><span class="layer-item">Recharts</span>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="layer-label">backend</div>
+          <div class="layer-items">
+            <span class="layer-item">Node.js</span><span class="layer-item">Express.js</span><span class="layer-item">Flask</span><span class="layer-item">FastAPI</span><span class="layer-item">REST APIs</span>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="layer-label">database</div>
+          <div class="layer-items">
+            <span class="layer-item">MongoDB</span><span class="layer-item">MongoDB Atlas</span><span class="layer-item">SQLite3</span>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="layer-label">ai / integration</div>
+          <div class="layer-items">
+            <span class="layer-item">Gemini API</span><span class="layer-item">Claude API</span><span class="layer-item">JWT</span><span class="layer-item">Passport.js</span><span class="layer-item">Cloudinary</span>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="layer-label">languages</div>
+          <div class="layer-items">
+            <span class="layer-item">Python</span><span class="layer-item">JavaScript</span><span class="layer-item">C++</span><span class="layer-item">Java</span>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="layer-label">tools</div>
+          <div class="layer-items">
+            <span class="layer-item">Git</span><span class="layer-item">GitHub</span><span class="layer-item">Postman</span><span class="layer-item">Linux</span><span class="layer-item">VS Code</span><span class="layer-item">Vercel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section id="log">
+    <div class="wrap reveal">
+      <div class="section-label">04 — log</div>
+      <h2 class="section-title">Achievements &amp; involvement</h2>
+
+      <div class="log">
+        <div class="log-item">
+          <div class="log-date">JUN 2026</div>
+          <div class="log-rail"><span class="node"></span><span class="line"></span></div>
+          <div class="log-content">
+            <div class="log-title">Finalist (Remarkable Accomplishment) — Syngenta Hackathon</div>
+            <div class="log-meta">IIT Madras Paradox Fest, for AgroAI</div>
+          </div>
+        </div>
+        <div class="log-item">
+          <div class="log-date">FEB 2026</div>
+          <div class="log-rail"><span class="node"></span><span class="line"></span></div>
+          <div class="log-content">
+            <div class="log-title">Finalist — Sankalp Hackathon</div>
+            <div class="log-meta">For KaushalSetu AI</div>
+          </div>
+        </div>
+        <div class="log-item">
+          <div class="log-date">NOV 2025</div>
+          <div class="log-rail"><span class="node"></span><span class="line"></span></div>
+          <div class="log-content">
+            <div class="log-title">1st Position — Dashboarding (Software), Genesis</div>
+            <div class="log-meta">Avishkar, MNNIT Allahabad</div>
+          </div>
+        </div>
+        <div class="log-item">
+          <div class="log-date">NOV 2025</div>
+          <div class="log-rail"><span class="node"></span></div>
+          <div class="log-content">
+            <div class="log-title">2nd Position — Palladin (Software), Genesis</div>
+            <div class="log-meta">Avishkar, MNNIT Allahabad</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="por-grid">
+        <div class="por-card">
+          <div class="por-role">Media Team — Video Editing</div>
+          <div class="por-meta">Jigyasa Club, MNNIT Allahabad · Jul 2025 — Present</div>
+        </div>
+        <div class="por-card">
+          <div class="por-role">Media Team — Photography</div>
+          <div class="por-meta">Green Club, MNNIT Allahabad · Jul 2024 — May 2025</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <footer id="contact">
+    <div class="wrap reveal">
+      <div class="section-label">05 — contact</div>
+      <h2 class="section-title">Let's build something</h2>
+      <p class="section-sub">Open to internships, freelance backend work, and anything that involves wiring AI into a real product.</p>
+
+      <div class="terminal">
+        <div class="l1"><span class="prompt">$</span> <span class="cmd">contact --anmol</span></div>
+        <div class="out">email: <a href="mailto:anmolkumar875511@gmail.com">anmolkumar875511@gmail.com</a></div>
+        <div class="out">github: <a href="https://github.com/anmolkumar875511" target="_blank" rel="noopener">github.com/anmolkumar875511</a></div>
+        <div class="out">linkedin: <a href="https://linkedin.com/in/anmolkumar8755" target="_blank" rel="noopener">linkedin.com/in/anmolkumar8755</a></div>
+        <div class="out">status: <span style="color:var(--accent)">open to opportunities</span></div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Anmol Kumar Shaharwal — built with HTML, CSS &amp; a backend habit of mind.</span>
+        <span class="socials">
+          <a href="https://github.com/anmolkumar875511" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://linkedin.com/in/anmolkumar8755" target="_blank" rel="noopener">LinkedIn</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<script>
+  // mobile nav
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // endpoint accordions
+  document.querySelectorAll('[data-endpoint]').forEach(card => {
+    const head = card.querySelector('[data-toggle]');
+    head.addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+  });
+
+  // reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

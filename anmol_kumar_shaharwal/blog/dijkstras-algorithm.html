@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Understanding Dijkstra's Algorithm, Properly — Anmol Kumar Shaharwal</title>
+<meta name="description" content="Why greedy + a priority queue finds shortest paths, walked through with a graph diagram and a clean C++ implementation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span>AKS<span style="color:var(--ink-faint)">/blog</span></div>
+    <a class="nav-back" href="../index.html#blog">← back to portfolio</a>
+  </nav>
+</header>
+
+<article>
+  <div class="wrap">
+    <span class="eyebrow-tag">dsa · graphs</span>
+    <h1 class="post-title">Understanding Dijkstra's Algorithm, Properly</h1>
+    <div class="post-meta">
+      <span>By Anmol Kumar Shaharwal</span>
+      <span>8 min read</span>
+      <span>C++ · Graphs · Priority Queues</span>
+    </div>
+
+    <div class="prose">
+      <p>Dijkstra's algorithm gets taught as "the shortest path algorithm" so often that people memorize the implementation without ever quite believing <em>why</em> it works. It clicked for me once I stopped thinking of it as a graph algorithm and started thinking of it as a very disciplined form of greedy search: at every step, commit to the cheapest thing you currently know about, and trust that nothing cheaper can still show up for it later.</p>
+
+      <h2><span class="num">01</span>The problem</h2>
+      <p>Given a graph with non-negative edge weights and a source node, find the shortest distance from the source to every other node. "Non-negative" is doing a lot of work in that sentence — it's the entire reason the algorithm is allowed to be greedy, and we'll come back to why.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" style="font-family:'IBM Plex Mono',monospace;">
+          <line x1="80" y1="60" x2="260" y2="60" stroke="#5F7B92"/>
+          <text x="170" y="50" fill="#9FB4C7" font-size="12" text-anchor="middle">4</text>
+
+          <line x1="80" y1="60" x2="160" y2="200" stroke="#5F7B92"/>
+          <text x="100" y="135" fill="#9FB4C7" font-size="12" text-anchor="middle">2</text>
+
+          <line x1="260" y1="60" x2="160" y2="200" stroke="#5F7B92"/>
+          <text x="230" y="135" fill="#9FB4C7" font-size="12" text-anchor="middle">5</text>
+
+          <line x1="260" y1="60" x2="460" y2="60" stroke="#5F7B92"/>
+          <text x="360" y="50" fill="#9FB4C7" font-size="12" text-anchor="middle">10</text>
+
+          <line x1="160" y1="200" x2="460" y2="200" stroke="#5F7B92"/>
+          <text x="310" y="220" fill="#9FB4C7" font-size="12" text-anchor="middle">3</text>
+
+          <line x1="460" y1="60" x2="460" y2="200" stroke="#5F7B92"/>
+          <text x="475" y="135" fill="#9FB4C7" font-size="12" text-anchor="middle">1</text>
+
+          <circle cx="80" cy="60" r="22" fill="#0F2236" stroke="#FF6B3D" stroke-width="2"/>
+          <text x="80" y="65" fill="#FF6B3D" font-size="13" text-anchor="middle">A</text>
+
+          <circle cx="260" cy="60" r="22" fill="#0F2236" stroke="#6FB7D6" stroke-width="2"/>
+          <text x="260" y="65" fill="#6FB7D6" font-size="13" text-anchor="middle">B</text>
+
+          <circle cx="160" cy="200" r="22" fill="#0F2236" stroke="#6FB7D6" stroke-width="2"/>
+          <text x="160" y="205" fill="#6FB7D6" font-size="13" text-anchor="middle">C</text>
+
+          <circle cx="460" cy="60" r="22" fill="#0F2236" stroke="#6FB7D6" stroke-width="2"/>
+          <text x="460" y="65" fill="#6FB7D6" font-size="13" text-anchor="middle">D</text>
+
+          <circle cx="460" cy="200" r="22" fill="#0F2236" stroke="#9FD68B" stroke-width="2"/>
+          <text x="460" y="205" fill="#9FD68B" font-size="13" text-anchor="middle">E</text>
+        </svg>
+        <div class="diagram-caption">A → C (2) → B (5, but A→B direct is 4) → D (via B, cost 14) → E (via C, cost 5) is the cheaper route to E</div>
+      </div>
+
+      <h2><span class="num">02</span>The intuition</h2>
+      <p>Maintain a running "best known distance" for every node — start everything at infinity except the source, which is 0. Repeatedly pick the unvisited node with the smallest known distance, lock it in as final, and use it to try to improve its neighbors' distances. That's it. The whole algorithm is one loop: pick smallest, relax neighbors, repeat.</p>
+
+      <p>The reason this is safe — the reason you're allowed to "lock in" a node the moment you visit it — is that every edge weight is non-negative. If you've already found the cheapest unvisited node, no other path through a still-unvisited (and therefore more expensive) node could possibly beat it, because adding more non-negative edges can only make a path longer, never shorter. The moment negative edges are allowed, this guarantee breaks, and you need Bellman-Ford instead.</p>
+
+      <h2><span class="num">03</span>Why a priority queue</h2>
+      <p>"Repeatedly pick the smallest" is exactly what a min-heap is for. A naive array scan for the minimum is O(V) per step and O(V²) overall — fine for small graphs, painful for large sparse ones. A binary heap (C++'s <code>priority_queue</code>) gets each pick-and-update down to O(log V), giving an overall complexity of O((V + E) log V).</p>
+
+      <div class="code-block">
+        <div class="code-head"><span class="lang">c++</span><span>dijkstra.cpp</span></div>
+<pre><code><span class="tok-kw">#include</span> <span class="tok-str">&lt;bits/stdc++.h&gt;</span>
+<span class="tok-kw">using namespace</span> std;
+
+<span class="tok-type">vector</span>&lt;<span class="tok-type">long long</span>&gt; <span class="tok-fn">dijkstra</span>(<span class="tok-type">int</span> n, <span class="tok-type">int</span> src,
+    <span class="tok-type">vector</span>&lt;<span class="tok-type">vector</span>&lt;<span class="tok-type">pair</span>&lt;<span class="tok-type">int</span>,<span class="tok-type">int</span>&gt;&gt;&gt;&amp; adj) {
+
+    <span class="tok-type">vector</span>&lt;<span class="tok-type">long long</span>&gt; dist(n, LLONG_MAX);
+    dist[src] = <span class="tok-kw">0</span>;
+
+    <span class="tok-com">// min-heap of (distance, node)</span>
+    <span class="tok-type">priority_queue</span>&lt;
+        <span class="tok-type">pair</span>&lt;<span class="tok-type">long long</span>,<span class="tok-type">int</span>&gt;,
+        <span class="tok-type">vector</span>&lt;<span class="tok-type">pair</span>&lt;<span class="tok-type">long long</span>,<span class="tok-type">int</span>&gt;&gt;,
+        greater&lt;&gt;
+    &gt; pq;
+    pq.<span class="tok-fn">push</span>({<span class="tok-kw">0</span>, src});
+
+    <span class="tok-kw">while</span> (!pq.<span class="tok-fn">empty</span>()) {
+        <span class="tok-kw">auto</span> [d, u] = pq.<span class="tok-fn">top</span>(); pq.<span class="tok-fn">pop</span>();
+        <span class="tok-kw">if</span> (d &gt; dist[u]) <span class="tok-kw">continue</span>; <span class="tok-com">// stale entry, skip</span>
+
+        <span class="tok-kw">for</span> (<span class="tok-kw">auto</span>&amp; [v, w] : adj[u]) {
+            <span class="tok-kw">if</span> (dist[u] + w &lt; dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.<span class="tok-fn">push</span>({dist[v], v});
+            }
+        }
+    }
+    <span class="tok-kw">return</span> dist;
+}</code></pre>
+      </div>
+
+      <p>The <code>if (d > dist[u]) continue;</code> line is the part people forget and then can't figure out why their answer is slightly wrong. Because we never delete stale entries from the heap when a node's distance improves, the same node can sit in the queue multiple times with different distances. That check is what makes it safe to just push a new entry instead of decreasing the key in place — which C++'s standard <code>priority_queue</code> can't do efficiently anyway.</p>
+
+      <h2><span class="num">04</span>Where this actually showed up for me</h2>
+      <p>I used a close variant of this for the visit-prioritization logic in <strong>AgroAI</strong> — ranking which retailer to visit next isn't a graph shortest-path problem on its face, but the same "always expand the cheapest known option first" pattern shows up anywhere you're doing priority-driven traversal over a weighted decision space, graph or not.</p>
+
+      <div class="callout tip">
+        <strong>Complexity cheat sheet:</strong> O((V + E) log V) with a binary heap, O(V²) with a naive array scan (actually faster on dense graphs where E ≈ V²), and O(E + V log V) with a Fibonacci heap — which is asymptotically best but rarely worth the implementation complexity outside of competitive programming.
+      </div>
+
+      <p>If you only take one thing from this: Dijkstra isn't "the algorithm for shortest paths," it's a specific consequence of greedy choice being provably safe whenever weights are non-negative. Once you see it that way, half the bugs you'd otherwise write — running it on a graph with negative edges, expecting it to handle them gracefully — stop happening, because you understand exactly where the guarantee comes from.</p>
+    </div>
+
+    <div class="post-footer">
+      <div class="author-chip">
+        <div class="author-avatar">AKS</div>
+        <div>
+          <div class="author-name">Anmol Kumar Shaharwal</div>
+          <div class="author-role">Backend-leaning full-stack engineer</div>
+        </div>
+      </div>
+      <a class="nav-back" href="../index.html#contact">Get in touch →</a>
+    </div>
+
+    <div class="more-posts">
+      <h3>More posts</h3>
+      <div class="more-grid">
+        <a class="more-card" href="binary-search.html">
+          <span class="tag">dsa</span>
+          <h4>Binary Search: Beyond the Basics</h4>
+        </a>
+        <a class="more-card" href="dsa-mistakes.html">
+          <span class="tag">dsa</span>
+          <h4>Top Mistakes I Made While Learning DSA</h4>
+        </a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<footer class="site-footer">
+  <div class="wrap" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <span>© 2026 Anmol Kumar Shaharwal</span>
+    <span><a href="../index.html">← portfolio</a></span>
+  </div>
+</footer>
+
+<script src="blog.js"></script>
+</body>
+</html>
