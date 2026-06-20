@@ -200,14 +200,11 @@ footer.site-footer a:hover{color:var(--accent-2);}
 /* ---------- floating table of contents ---------- */
 .floating-toc{
   position:fixed; top:104px; right:28px;
-  width:216px; max-height:calc(100vh - 140px); overflow-y:auto;
+  width:216px; height:auto; max-width:none; margin:0;
   background:rgba(21,49,75,0.78); backdrop-filter:blur(10px);
   border:1px solid var(--line); border-radius:4px; padding:16px 0;
   z-index:80; display:none;
-  scrollbar-width:thin; scrollbar-color:var(--line) transparent;
 }
-.floating-toc::-webkit-scrollbar{width:5px;}
-.floating-toc::-webkit-scrollbar-thumb{background:var(--line); border-radius:3px;}
 .floating-toc::before{
   content:"on this page"; display:block; font-family:var(--font-mono); font-size:10px;
   color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; padding:0 18px 12px;

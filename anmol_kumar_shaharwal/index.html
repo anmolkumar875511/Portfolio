@@ -85,10 +85,10 @@
   .navlinks a::before{content:attr(data-idx); color:var(--accent); margin-right:6px; font-size:11px;}
   .nav-toggle{display:none; background:none; border:1px solid var(--line); color:var(--ink); font-family:var(--font-mono); font-size:12px; padding:6px 10px; border-radius:var(--radius);}
   @media (max-width:760px){
-    .navlinks{position:fixed; top:64px; left:0; right:0; background:var(--bg-soft); flex-direction:column; gap:0; border-bottom:1px solid var(--line-soft); transform:translateY(-110%); transition:transform .25s ease; padding:8px 20px;}
-    .navlinks.open{transform:translateY(0);}
+    .navlinks{position:fixed; top:64px; left:0; right:0; z-index:90; background:var(--bg-soft); flex-direction:column; gap:0; border-bottom:1px solid var(--line-soft); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-8px); transition:opacity .2s ease, transform .2s ease, visibility .2s ease; padding:8px 20px;}
+    .navlinks.open{opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0);}
     .navlinks a{padding:14px 0; border-bottom:1px solid var(--line-soft);}
-    .nav-toggle{display:block;}
+    .nav-toggle{display:block; position:relative; z-index:110;}
   }
 
   /* ---------- section heading pattern ---------- */
@@ -853,7 +853,10 @@
     const isOpen = navLinks.classList.toggle('open');
     navToggle.setAttribute('aria-expanded', isOpen);
   });
-  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
 
   // endpoint accordions
   document.querySelectorAll('[data-endpoint]').forEach(card => {
